@@ -1,0 +1,52 @@
+# Сборка установщика для Windows и публикация в GitHub Releases.
+# Запускается, когда в main меняется package.json (обычно — версия), или вручную во вкладке Actions.
+# Если релиз этой версии уже опубликован, ничего не делает.
+name: Release Windows app
+on:
+  push:
+    branches: [main]
+    paths: ['package.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare release
+        id: prep
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # убрать неполные релизы (без установщика), если такие остались от прошлых сборок
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(([.assets[].name | endswith(".exe")] | any) | not) | .id' |
+            while read -r id; do echo "delete broken release $id"; gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+          if gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name==\"v$VERSION\" and .draft==false) | .id" | grep -q .; then
+            echo "Release v$VERSION already published, skip"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          gh release create "v$VERSION" --draft --title "$VERSION" --target "$GITHUB_SHA" \
+            --notes "Faktury $VERSION. Установка: скачайте Faktury-Setup-$VERSION.exe и запустите. Установленные программы обновятся сами."
+      - if: steps.prep.outputs.skip != 'true'
+        run: npm ci
+      - name: Tests
+        if: steps.prep.outputs.skip != 'true'
+        run: npm test
+      - name: Build and upload
+        if: steps.prep.outputs.skip != 'true'
+        run: npx electron-builder --win --x64 --publish always
+      - name: Publish release
+        if: steps.prep.outputs.skip != 'true'
+        shell: bash
+        run: gh release edit "v${{ steps.prep.outputs.version }}" --draft=false --latest

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3D8B6E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Faktury">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>Faktury · Paws Prague</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233D8B6E'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='32' cy='41' rx='12' ry='10'/%3E%3Ccircle cx='17' cy='28' r='5'/%3E%3Ccircle cx='26' cy='19' r='5'/%3E%3Ccircle cx='38' cy='19' r='5'/%3E%3Ccircle cx='47' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="brand" href="#/faktury">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><g fill="currentColor"><ellipse cx="32" cy="41" rx="12" ry="10"/><circle cx="17" cy="28" r="5"/><circle cx="26" cy="19" r="5"/><circle cx="38" cy="19" r="5"/><circle cx="47" cy="28" r="5"/></g></svg>
+      </span>
+      <span>Faktury</span>
+    </a>
+    <nav class="tabs" aria-label="Sekce">
+      <a href="#/faktury" data-tab="faktury">Faktury</a>
+      <a href="#/klienti" data-tab="klienti">Klienti</a>
+      <a href="#/statistiky" data-tab="statistiky">Statistiky</a>
+      <a href="#/dane" data-tab="dane">Daně</a>
+      <a href="#/sluzby" data-tab="sluzby">Služby</a>
+      <a href="#/nastaveni" data-tab="nastaveni">Nastavení</a>
+    </nav>
+    <a class="btn btn-primary btn-new" href="#/faktura/nova">+ Nová faktura</a>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <dialog id="dialog" class="dialog no-print"></dialog>
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/sheet.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch((e) => console.warn('SW', e));
+    }
+  </script>
+</body>
+</html>

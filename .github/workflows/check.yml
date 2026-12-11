@@ -1,0 +1,19 @@
+# Быстрая проверка, что приложение собирается (без публикации).
+name: Check build
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['package.json']
+  pull_request:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx electron-builder --win --x64 --publish never

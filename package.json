@@ -1,0 +1,70 @@
+{
+  "name": "faktury",
+  "productName": "Faktury",
+  "version": "1.0.0",
+  "description": "Fakturace pro petsitting (Paws Prague)",
+  "homepage": "https://github.com/BaxmypkaVlad/faktury-releases",
+  "author": "BaxmypkaVlad",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "dist": "electron-builder --win --x64",
+    "release": "electron-builder --win --x64 --publish always",
+    "publish-local": "rsync -a --delete --exclude tests --exclude node_modules --exclude dist --exclude electron --exclude build --exclude .git --exclude .github --exclude '*.md' --exclude 'package*.json' ./ \"$HOME/Library/Application Support/FakturySveta/\" && launchctl kickstart -k gui/$(id -u)/com.baxmypka.faktury"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.baxmypkavlad.faktury",
+    "productName": "Faktury",
+    "artifactName": "Faktury-Setup-${version}.${ext}",
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "css/**",
+      "js/**",
+      "vendor/**",
+      "icons/**",
+      "electron/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Faktury",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": true,
+      "runAfterFinish": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "BaxmypkaVlad",
+        "repo": "faktury-releases",
+        "releaseType": "draft"
+      }
+    ],
+    "asar": true,
+    "electronLanguages": ["cs", "ru", "en-US"],
+    "compression": "normal"
+  }
+}
