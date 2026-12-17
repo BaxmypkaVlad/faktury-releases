@@ -58,7 +58,6 @@
         iban,
         amount: total,
         vs,
-        dueDate: inv.dueDate,
         recipient: sup.name,
         message: 'Faktura ' + inv.number,
       });

@@ -2,7 +2,7 @@
  * Offline režim: aplikace se uloží do mezipaměti a spustí se i bez internetu.
  * Při každé změně souborů zvyšte VERSION — prohlížeč pak stáhne novou verzi.
  */
-const VERSION = 'faktury-v13';
+const VERSION = 'faktury-v14';
 const FILES = [
   './',
   './index.html',
