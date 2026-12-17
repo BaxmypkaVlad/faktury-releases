@@ -330,7 +330,7 @@
   function newDraft(template) {
     const s = S().settings;
     const issueDate = Core.todayIso();
-    const dueDays = Number(s.dueDays) || 14;
+    const dueDays = Number(s.dueDays) || 0;
     return {
       id: null,
       number: Core.nextInvoiceNumber(S().invoices, s.numberPattern, new Date().getFullYear()),
@@ -360,7 +360,7 @@
     const draft = existing
       ? JSON.parse(JSON.stringify(existing))
       : newDraft(opts && opts.from ? invoiceById(opts.from) : null);
-    if (draft.dueDays == null) draft.dueDays = 14;
+    if (draft.dueDays == null) draft.dueDays = 0;
 
     const services = quickServices();
 
@@ -898,7 +898,7 @@
         return toast('Zkontrolujte číslo účtu.');
       }
       const data = readForm(form);
-      data.dueDays = Number(data.dueDays) || 14;
+      data.dueDays = Number(data.dueDays) || 0;
       data.account = data.account.replace(/\s+/g, '');
       data.numberPattern = Core.normalizePattern(data.numberPattern);
       form.numberPattern.value = data.numberPattern;
@@ -1218,8 +1218,8 @@
       number: Core.nextInvoiceNumber(st.invoices, st.settings.numberPattern, Number(rec.date.slice(0, 4))),
       clientId: c.id,
       issueDate: rec.date,
-      dueDays: Number(st.settings.dueDays) || 14,
-      dueDate: Core.addDays(rec.date, Number(st.settings.dueDays) || 14),
+      dueDays: Number(st.settings.dueDays) || 0,
+      dueDate: Core.addDays(rec.date, Number(st.settings.dueDays) || 0),
       payment: rec.payment || 'transfer',
       subject: '',
       items: [item],

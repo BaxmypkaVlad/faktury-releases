@@ -26,7 +26,7 @@
         phone: '',
         web: '',
         registry: 'Fyzická osoba zapsaná v živnostenském rejstříku.',
-        dueDays: 14,
+        dueDays: 0,
         numberPattern: '{YYYY}{NNN}',
         secondary: true,
         activityStart: '',
@@ -44,6 +44,11 @@
   /** Opravy starších dat: vzor čísla „{2026}{01}“ a čísla faktur se složenými závorkami. */
   function migrate(st) {
     st.settings.numberPattern = Core.normalizePattern(st.settings.numberPattern);
+    // Splatnost 0 dní (platba hned): jednorázově přepíšeme dřívější výchozích 14 dní
+    if (!st.settings.dueDaysZero) {
+      st.settings.dueDays = 0;
+      st.settings.dueDaysZero = true;
+    }
     // Dřívější textové pole „pet“ → seznam zvířat
     st.clients.forEach((c) => {
       if (!Array.isArray(c.pets)) {

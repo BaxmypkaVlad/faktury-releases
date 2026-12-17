@@ -2,7 +2,7 @@
  * Offline režim: aplikace se uloží do mezipaměti a spustí se i bez internetu.
  * Při každé změně souborů zvyšte VERSION — prohlížeč pak stáhne novou verzi.
  */
-const VERSION = 'faktury-v13';
+const VERSION = 'faktury-v15';
 const FILES = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -34,7 +34,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((res) => {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(e.request, copy));
